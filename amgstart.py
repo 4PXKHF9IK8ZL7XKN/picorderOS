@@ -1,7 +1,7 @@
 import pygame
 import random
-import busio
-import board
+#import busio
+#import board
 
 
 
@@ -10,11 +10,11 @@ pygame.font.init()
 pygame.display.set_caption('amgstart')
 
  #the list of colors we can choose from
-blue = Color("indigo")
-colors = list(blue.range_to(Color("red"), COLORDEPTH))
+#blue = Color("indigo")
+#colors = list(blue.range_to(Color("red"), COLORDEPTH))
 
-create the array of colors
-colors = [(int(c.red * 255), int(c.green * 255), int(c.blue * 255)) for c in colors]
+#create the array of colors
+#colors = [(int(c.red * 255), int(c.green * 255), int(c.blue * 255)) for c in colors]
 
 width = 320
 height = 240
@@ -104,8 +104,8 @@ class ThermalGrid(object):
 # time.sleep(.1)
 a = ThermalGrid(32,32,256,168,surface)
 while(1):
-	a.update(amg.pixels)
-	print(amg.pixels)
+	a.update(makegrid())
+	#print(amg.pixels)
 	pygame.display.flip()
 #	surface =
 # 	#read the pixels
