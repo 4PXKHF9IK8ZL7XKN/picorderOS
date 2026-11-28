@@ -40,8 +40,8 @@ from layout_colorwidget import Color
 
 
 #selected_sensor_values = [["local","BME680","Barometer"],["local","GENERATORS","SineWave"],["local","BME680","Thermometer"],["local","GENERATORS","CosWave"],["local","BME680","Hygrometer"],["local","BME680","VOC"]]
-selected_sensor_values = [["local","BME680","Barometer"],["local","BME680","Thermometer"],["local","BME680","VOC"],["local","BME680","Hygrometer"]]
-#selected_sensor_values = [["local","BME680","Barometer"]]
+#selected_sensor_values = [["local","BME680","Barometer"],["local","BME680","Thermometer"],["local","BME680","VOC"],["local","BME680","Hygrometer"]]
+selected_sensor_values = [["local","BME680","VOC"],["local","BME680","Barometer"]]
 
 def styling():
     global _placeholder
@@ -384,10 +384,10 @@ def styling():
 
 
 def rnd_colore():
-	r = random.randint(0, 254)
-	g = random.randint(0, 254)
-	b = random.randint(0, 254)
-	return (r,g,b)
+    r = random.randint(0, 254)
+    g = random.randint(0, 254)
+    b = random.randint(0, 254)
+    return (r,g,b)
 
 
 def update_label():
@@ -698,16 +698,16 @@ class GraphScreen(QWidget):
             self.graph_Widget.start_animation
         )
         
-        background_widget = QWidget(self)  
+        #background_widget = QWidget(self)  
         
         # This Widgets are used to create a Layout on Top with Functunal Elements
        
-        left_widget = QWidget() # empty object
-        right_widget = QWidget() # empty object 
+        #left_widget = QWidget() # empty object
+        #right_widget = QWidget() # empty object 
         
-        list_widget = QListWidget(background_widget)
-        list_widget.setGeometry(0, 300, 205, 230)
-        list_widget.setStyleSheet(list_widget_css)
+        #list_widget = QListWidget(background_widget)
+        #list_widget.setGeometry(0, 300, 205, 230)
+        #list_widget.setStyleSheet(list_widget_css)
         
                
         # Init Plot item
@@ -760,16 +760,16 @@ class GraphScreen(QWidget):
             else:
                 self.pen.append(diced_colore)
                        
-        text_widget = QLabel(_placeholder)
-        lcars_tile_element = LCARS_Title("Multi Graph")  
+        #text_widget = QLabel(_placeholder)
+        #lcars_tile_element = LCARS_Title("Multi Graph")  
         
-        lcars_text_element = LCARS_Title("Multi Graph") 
+        #lcars_text_element = LCARS_Title("Multi Graph") 
         
-        SpacerwidgetL = empty_label("")
-        SpacerwidgetL.arrange(280)
+        #SpacerwidgetL = empty_label("")
+        #SpacerwidgetL.arrange(280)
         
-        SpacerwidgetR = empty_label("")
-        SpacerwidgetR.arrange(80)
+        #SpacerwidgetR = empty_label("")
+        #SpacerwidgetR.arrange(80)
 
         #list_widget.setStyleSheet(list_widget_css)
         #list_widget.setGeometry(0, 300, 205, 230)
@@ -785,33 +785,33 @@ class GraphScreen(QWidget):
    
 
         # Overlay Header Right Lable
-        labelTilel = QLabel("Scan in Progress",right_widget)
-        labelTilel.setGeometry(1024-405, 240, 400, 80)
-        labelTilel.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignCenter)
-        labelTilel.setFont(QFont("Arial", 28, QFont.Weight.Bold)) 
-        labelTilel.setStyleSheet("""
-        background-color:black;
-        color:#cc55ff;
-        """)   
+        #labelTilel = QLabel("Scan in Progress",right_widget)
+        #labelTilel.setGeometry(1024-405, 240, 400, 80)
+        ##labelTilel.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignCenter)
+        #labelTilel.setFont(QFont("Arial", 28, QFont.Weight.Bold)) 
+        #labelTilel.setStyleSheet("""
+        #background-color:black;
+        #color:#cc55ff;
+        #""")   
         
         # layout section // now i start to arrange the elements
        
         # here are the classes that allow to arrange in horizontal or vertical form
         # i do a stacking from both to get the abillity to attach witdget top o bottom and sidways
-        main_layout = QVBoxLayout()
-        main_Hlayout = QHBoxLayout()
+        #main_layout = QVBoxLayout()
+        #main_Hlayout = QHBoxLayout()
                                  
-        main_layout.addWidget(background_widget) # empty        
+        #main_layout.addWidget(background_widget) # empty        
    
-        content_layout_left = QVBoxLayout()
-        content_layout_right = QVBoxLayout()
+        #content_layout_left = QVBoxLayout()
+        #content_layout_right = QVBoxLayout()
         
  
-        main_Hlayout.addWidget(left_widget,0) # empty
-        main_Hlayout.addWidget(right_widget,2) # empty
+        #main_Hlayout.addWidget(left_widget,0) # empty
+        #main_Hlayout.addWidget(right_widget,2) # empty
         
-        content_layout_left.addWidget(SpacerwidgetL,0)
-        content_layout_left.addWidget(list_widget,0) 
+        #content_layout_left.addWidget(SpacerwidgetL,0)
+        #content_layout_left.addWidget(list_widget,0) 
                    
         
         #content_layout_right.addWidget(lcars_tile_element,0)
@@ -819,44 +819,44 @@ class GraphScreen(QWidget):
         #content_layout_right.addWidget(self.wetter_label,0)
         #content_layout_right.addWidget(SpacerwidgetR,0) 
         #content_layout_right.addWidget(labelTilel)
-        content_layout_right.addWidget(self.plotWidget,2)
+        #content_layout_right.addWidget(self.plotWidget,2)
                
         # abstraction
         
-        background_widget.setLayout(main_Hlayout) # population of empty background widget
-        left_widget.setLayout(content_layout_left) # population of empty main widget
-        right_widget.setLayout(content_layout_right) # population of empty main widget
+        #background_widget.setLayout(main_Hlayout) # population of empty background widget
+        #left_widget.setLayout(content_layout_left) # population of empty main widget
+        #right_widget.setLayout(content_layout_right) # population of empty main widget
 
               
         # engage
             
-        self.setLayout(main_layout)
+        #self.setLayout(main_layout)
         
         
         # animation
-        effect = QGraphicsOpacityEffect(list_widget)
-        labelTilel.setGraphicsEffect(effect)
+        #effect = QGraphicsOpacityEffect(list_widget)
+        #labelTilel.setGraphicsEffect(effect)
         
 
-        labelTilel.anim_1 = QPropertyAnimation(effect, b"opacity")
-        labelTilel.anim_1.setStartValue(0)
-        labelTilel.anim_1.setEndValue(0)
-        labelTilel.anim_1.setDuration(360)
+        #labelTilel.anim_1 = QPropertyAnimation(effect, b"opacity")
+        #labelTilel.anim_1.setStartValue(0)
+        #labelTilel.anim_1.setEndValue(0)
+        #labelTilel.anim_1.setDuration(360)
         
-        labelTilel.anim_2 = QPropertyAnimation(effect, b"opacity")
-        labelTilel.anim_2.setStartValue(1)
-        labelTilel.anim_2.setEndValue(1)
-        labelTilel.anim_2.setDuration(360)
+        #labelTilel.anim_2 = QPropertyAnimation(effect, b"opacity")
+        #labelTilel.anim_2.setStartValue(1)
+        #labelTilel.anim_2.setEndValue(1)
+        #labelTilel.anim_2.setDuration(360)
 
         #list_widget.anim.start()
         
         # Blink Text
-        self.anim_group = QSequentialAnimationGroup()
-        self.anim_group.addAnimation(labelTilel.anim_1)
-        self.anim_group.addAnimation(labelTilel.anim_2)
-        self.anim_group.start()
+        #self.anim_group = QSequentialAnimationGroup()
+        #self.anim_group.addAnimation(labelTilel.anim_1)
+        #self.anim_group.addAnimation(labelTilel.anim_2)
+        #self.anim_group.start()
         
-        self.anim_group.finished.connect(self.anim_group.start)
+        #self.anim_group.finished.connect(self.anim_group.start)
         
         # Update Graph
         self.timer = QTimer(self)
@@ -895,7 +895,7 @@ class GraphScreen(QWidget):
 
             # by setting up all sensor values with a timestamp , can we now select the time section to watch , and ask get recent for example for the last minute
             location_tag,sensor_dev,sensor_dsc = sensors_to_read   
-            recent, elements_forgieventime = get_recent(location_tag, sensor_dev, sensor_dsc, 60)
+            recent, elements_forgieventime = get_recent(location_tag, sensor_dev, sensor_dsc, time.time(), 0, str(60))
             print(recent)
             if type(recent) != bool and len(recent) != 0: 
                 x = [*range(elements_forgieventime)]
@@ -1088,125 +1088,125 @@ class MainWindow(QMainWindow):
 
 # return a list of n most recent data from specific sensor defined by keys
 # gets Called from pilgraph
-def get_recent(tag, dsc, dev, time_ing):	
-	timelength = 0
-	clean_slices = []
-	slices = False
+def get_recent(tag, dsc, dev, time_ing, selection, limiter): 
+    timelength = 0
+    clean_slices = []
+    slices = False
 
-	table_string = '%s_%s_%s' % (tag,dsc,dev)
-	table_data = return_data_from_sql(psql_connection_lcars, table_string, time_ing)
-	slices = table_data
-	if type(table_data) != bool:
-		timelength = len(table_data)
-		for item in table_data:
-			item_clean = float(str(item).strip("(, )"))
-			clean_slices.append(item_clean)
-		slices = clean_slices
-	return slices, timelength    
-	
-def get_recent_text(tag, dsc, dev, time_ing):	
-	timelength = 0
-	clean_slices = []
-	slices = False
+    table_string = '%s_%s_%s' % (tag,dsc,dev)
+    print(table_string)
+    table_data = return_data_from_sql(table_string, time_ing, selection, limiter)
+    slices = table_data
+    if type(table_data) != bool:
+        timelength = len(table_data)
+        for item in table_data:
+            if selection == 0:
+                item_clean = float(str(item).strip("(, )"))
+            else:
+                _,geo_str = str(item).strip("(, )").split("(")
+                item_clean = float(geo_str.strip("'"))
+            clean_slices.append(item_clean)
+        slices = clean_slices
+    return slices, timelength 
+    
+def get_recent_text(tag, dsc, dev, time_ing, selection, limiter):
+    timelength = 0
+    clean_slices = []
+    slices = False
 
-	table_string = '%s_%s_%s' % (tag,dsc,dev)
-	table_data = return_data_from_sql(psql_connection_lcars, table_string, time_ing)
-	slices = table_data
-	if type(table_data) != bool:
-		timelength = len(table_data)
-		for item in table_data:
-			item_clean = str(str(item).strip("(, )"))
-			clean_slices.append(item_clean)
-		slices = clean_slices
-	return slices, timelength  
-	
-def get_recent_termal(tag, dsc, dev):	
-	items_count = 0
-	clean_slices = []
-	array_data = False
+    table_string = '%s_%s_%s' % (tag,dsc,dev)
+    table_data = return_data_from_sql(table_string, time_ing, selection, limiter)
+    slices = table_data
+    if type(table_data) != bool:
+        timelength = len(table_data)
+        for item in table_data:
+            item_clean = str(str(item).strip("(, )"))
+            clean_slices.append(item_clean)
+        slices = clean_slices
+    return slices, timelength  
+    
+def get_recent_termal(tag, dsc, dev):    
+    items_count = 0
+    clean_slices = []
+    array_data = False
 
-	table_string = '%s_%s_%s' % (tag,dsc,dev)
-	table_data = return_data_from_sql_termal_adv(psql_connection_lcars, table_string, dev)	
-	if type(table_data) != bool and len(table_data) != 0:
-		array_data = ast.literal_eval(str(table_data[0]).strip("( )"))
-		items_count = len(array_data)
-	return array_data, items_count  
-		
+    table_string = '%s_%s_%s' % (tag,dsc,dev)
+    table_data = return_data_from_sql_termal_adv(table_string, dev)    
+    if type(table_data) != bool and len(table_data) != 0:
+        array_data = ast.literal_eval(str(table_data[0]).strip("( )"))
+        items_count = len(array_data)
+    return array_data, items_count  
         
         
-def return_data_from_sql(con, table_str, time_lengh_sec):
-	ret = False
-	now_time = time.time()
-	time_past = now_time - time_lengh_sec 
-	try:	
-		cur = con.cursor()
-		query = f'SELECT value FROM "{table_str}" where timestamp > {time_past} order by timestamp desc'
-		cur.execute(query)
-		values = cur.fetchall()
-		ret = values
-		cur.close()
-	except psycopg.Error as e:
-		print(f"{type(e).__name__}: {e}")
-		return False
-	return ret	
-		
-
-def return_data_from_sql_termal_adv(con, table_str, dev):
-	ret = False
-	now_time = time.time()
-	time_past = now_time - 30
-	
-	if dev == "MLX90640_ARRAY":
-		lenght = 768
-	elif dev == "ARRAY":
-		lenght = 64
-	else:
-		return ret
-	
-	construct = 'select '
-	end = " order by timestamp desc LIMIT 1"
-	mid = 'from "' + table_str + '"  where timestamp > ' + str(time_past) 
-	for i in range(lenght-1):
-		construct = construct + "val" + str(i) + ", "
-	construct = construct + "val" + str(lenght-1) + " "
-	construct = construct + mid
-	construct = construct + end
-
-	#print("construct", construct)
-	
-	try:
-		cur = con.cursor()
-		cur.execute(construct)
-
-		values = cur.fetchall()
-		ret = values
-		cur.close()
-	except psycopg.Error as e:
-		if e == "no results to fetch":
-			print( e )
-	return ret	    
         
- 
-	
-def connect_psql(config):
-    """ Connect to the PostgreSQL database server """
+def return_data_from_sql(table_str, time_lengh_sec, selection, limiter):
+    global config
+    ret = False
+    now_time = time.time()
+    time_past = now_time - time_lengh_sec 
+
     try:
-        # connecting to the PostgreSQL server
-        conn = psycopg.connect(**config)
-        print('Connected to the PostgreSQL server.')
-        return conn
-    except (psycopg.DatabaseError, Exception) as error:
-        print(error) 	
+        with psycopg.connect(**config) as conn:
+            cur = conn.cursor()
+            if selection == 0:
+               cur.execute('select value from "' + table_str + '"  where timestamp > '+ str(time_past) + ' order by timestamp desc LIMIT ' + limiter)
+            elif selection == 1:
+                cur.execute('select latitude from "' + table_str + '"  where timestamp > '+ str(time_past) + ' order by timestamp desc')
+            elif selection == 2:
+                cur.execute('select longitude from "' + table_str + '"  where timestamp > '+ str(time_past) + ' order by timestamp desc')
 
+            values = cur.fetchall()
+            ret = values
+            cur.close()
+    except psycopg.Error as e:
+        if e == "no results to fetch":
+            print( e )
+    return ret    
+        
+
+def return_data_from_sql_termal_adv(table_str, dev):
+    global config
+    ret = False
+    now_time = time.time()
+    time_past = now_time - 30
+    
+    if dev == "MLX90640_ARRAY":
+        lenght = 768
+    elif dev == "ARRAY":
+        lenght = 64
+    else:
+        return ret
+    
+    construct = 'select '
+    end = " order by timestamp desc LIMIT 1"
+    mid = 'from "' + table_str + '"  where timestamp > ' + str(time_past) 
+    for i in range(lenght-1):
+        construct = construct + "val" + str(i) + ", "
+    construct = construct + "val" + str(lenght-1) + " "
+    construct = construct + mid
+    construct = construct + end
+
+    #print("construct", construct)
+    
+    try:
+        with psycopg.connect(**config) as conn:
+            cur = conn.cursor()
+            cur.execute(construct)
+
+            values = cur.fetchall()
+            ret = values
+            cur.close()
+    except psycopg.Error as e:
+        if e == "no results to fetch":
+            print( e )
+    return ret        
+        
 # Prepare connection to PSQL
 config = load_config()
 
-psql_connection_lcars = connect_psql(config)
-psql_connection_lcars.autocommit = True
-
 config_gis = load_config('database_gisdata.ini')
 con_param = "postgresql+psycopg://%s:%s@%s:5432/%s" % (config_gis['user'] , config_gis['password'], config_gis['host'], config_gis['database'] )
-gis_engine = create_engine(con_param)	
+gis_engine = create_engine(con_param)    
 
 
 

@@ -72,7 +72,7 @@ def return_data_from_sql(con, table_str, time_lengh_sec):
 	
 	try:
 		cur = con.cursor()
-		cur.execute('select value from "' + table_str + '"  where timestamp > '+ str(time_past) + ' order by timestamp desc')
+		cur.execute('select value,timestamp from "' + table_str + '"  where timestamp > '+ str(time_past) + ' order by timestamp desc LIMIT 1')
 		values = cur.fetchall()
 		ret = values
 		cur.close()
@@ -85,7 +85,7 @@ def return_debug_sql(con):
 	ret = False
 	try:
 		cur = con.cursor()
-		cur.execute('SELECT * FROM "local_BME680_Barometer"')
+		cur.execute('SELECT id,value,timestamp FROM "local_BME680_Barometer"order by id desc LIMIT 1')
 		values = cur.fetchall()
 		print(values)
 		ret = values
@@ -116,7 +116,7 @@ def main():
     while True:
         ret = return_debug_sql(psql_connection_lcars)
         print(ret)
-        time.sleep(10)
+        time.sleep(1)
 
 
 
