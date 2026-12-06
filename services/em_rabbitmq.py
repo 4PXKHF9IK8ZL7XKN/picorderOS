@@ -261,7 +261,6 @@ if __name__ == "__main__":
 	if configure.generators:
 		try:
 			declare_channel()
-			timed = timer()
 			sensors = sensor_functions()
 
 			while True:	
