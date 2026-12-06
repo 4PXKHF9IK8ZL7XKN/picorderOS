@@ -29,9 +29,9 @@ from PyQt6.QtWidgets import QSpacerItem, QGraphicsBlurEffect, QGraphicsOpacityEf
 
 from PyQt6.QtSvgWidgets import QSvgWidget
 
-from PyQt6.QtGui import QColor, QBrush, QFont, QFontDatabase
+from PyQt6.QtGui import QColor, QBrush, QFont, QFontDatabase, QMouseEvent, QTouchEvent
 
-from PyQt6.QtCore import QTimer, Qt, QPropertyAnimation, QPoint, QParallelAnimationGroup, QSequentialAnimationGroup, pyqtSignal, QEasingCurve
+from PyQt6.QtCore import QTimer, Qt, QPropertyAnimation, QPoint, QParallelAnimationGroup, QSequentialAnimationGroup, pyqtSignal, QEasingCurve, QObject, QEvent
 
 from layout_colorwidget import Color
 
@@ -689,6 +689,7 @@ class GraphScreen(QWidget):
     shown = pyqtSignal()
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_AcceptTouchEvents)
                
         # Rahmen-Widget speichern, statt nur eine lokale Variable anzulegen
         self.graph_Widget = LCARS_C_Widget(self, name="Multi Graph")
@@ -709,6 +710,7 @@ class GraphScreen(QWidget):
         #list_widget.setGeometry(0, 300, 205, 230)
         #list_widget.setStyleSheet(list_widget_css)
         
+      
                
         # Init Plot item
         # Implementing this example https://github.com/pyqtgraph/pyqtgraph/blob/master/pyqtgraph/examples/MultiplePlotAxes.py
@@ -731,7 +733,7 @@ class GraphScreen(QWidget):
                 #print("First")
                 self.plot.append(self.plotWidget.plotItem)
                 self.plot_ax.append(pg.AxisItem('right'))
-                self.plot[0].setLabels(left=f'{sensors_to_read}')
+                #self.plot[0].setLabels(left=f'{sensors_to_read}')
                 self.plot[0].setZValue(-10000)
             elif index_a >= 1:
                 if index_a == 1:
@@ -742,7 +744,7 @@ class GraphScreen(QWidget):
                     self.plot[0].scene().addItem(self.plot[1])
                     self.plot[0].getAxis('right').linkToView(self.plot[1])
                     self.plot[1].setXLink(self.plot[0])
-                    self.plot[0].getAxis('right').setLabel(sensors_to_read, color=diced_colore_hex)
+                    #self.plot[0].getAxis('right').setLabel(sensors_to_read, color=diced_colore_hex)
              
                 else:
                     #print("Odd third Variant")
@@ -753,7 +755,7 @@ class GraphScreen(QWidget):
                     self.plot_ax[index_a].linkToView(self.plot[index_a])
                     self.plot[index_a].setXLink(self.plot[0])
                     self.plot_ax[index_a].setZValue(-10000)
-                    self.plot_ax[index_a].setLabel(sensors_to_read, color=diced_colore_hex)
+                    #self.plot_ax[index_a].setLabel(sensors_to_read, color=diced_colore_hex)
             self.plot[index_a].invertX(True)
             if index_a == 0:
                 self.pen.append('#999999')
@@ -831,7 +833,7 @@ class GraphScreen(QWidget):
         # engage
             
         #self.setLayout(main_layout)
-        
+ 
         
         # animation
         #effect = QGraphicsOpacityEffect(list_widget)
@@ -896,7 +898,7 @@ class GraphScreen(QWidget):
             # by setting up all sensor values with a timestamp , can we now select the time section to watch , and ask get recent for example for the last minute
             location_tag,sensor_dev,sensor_dsc = sensors_to_read   
             recent, elements_forgieventime = get_recent(location_tag, sensor_dev, sensor_dsc, time.time(), 0, str(60))
-            print(recent)
+            #print(recent)
             if type(recent) != bool and len(recent) != 0: 
                 x = [*range(elements_forgieventime)]
                 
@@ -909,10 +911,47 @@ class GraphScreen(QWidget):
                 self.plot[index_c].clear()
                 self.plot[index_c].addItem(pg.PlotCurveItem(recent, pen=self.pen[index_c]))
 
-                                                       
-            
-       
-       
+                
+class DebugScreen(QWidget):
+    shown = pyqtSignal()
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_AcceptTouchEvents)
+               
+        # Rahmen-Widget speichern, statt nur eine lokale Variable anzulegen
+        self.graph_Widget = LCARS_C_Widget(self, name="Debug Screen")
+        self.graph_Widget.setGeometry(0, 0, size.width(), size.height())   
+        
+        self.graph_Widget.shown.connect(
+            self.graph_Widget.start_animation
+        )
+        
+        
+        
+        self.button = QPushButton("Press Me!", self)
+        self.button.setGeometry(round(size.width()*0.5), round(size.height()*0.5), round(size.width()*0.3), round(size.height()*0.3))
+        self.button.setStyleSheet(startup_label)       
+        self.button.setCheckable(True)
+        
+        self.button.clicked.connect(self.the_button_was_clicked)
+
+    def event(self, e):
+        if e.type() == QEvent.Type.TouchBegin:
+            print("TouchBegin")
+            return True
+        if e.type() == QEvent.Type.TouchUpdate:
+            print("TouchUpdate")
+            return True
+        if e.type() == QEvent.Type.TouchEnd:
+            print("TouchEnd")
+            return True
+        return super().event(e)        
+
+        
+    def the_button_was_clicked(self):
+        print("Clicked!")
+
+
                 
 class StartupScreen(QWidget):
     finished = pyqtSignal()
@@ -1047,15 +1086,12 @@ class MenuScreen(QWidget):
         self.menu_label = QLabel("Hauptmenü")
         self.content_layout.addWidget(self.menu_label)        
             
-            
-            
-
-            
+        
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        
+                
         self.setWindowTitle("LCARS")                      
         self.setStyleSheet("""
         background-color: black;
@@ -1072,10 +1108,13 @@ class MainWindow(QMainWindow):
         # defining Pages
         self.startup_Widget = StartupScreen() 
         self.graph_Widget = GraphScreen() 
+        self.debug_Widget = DebugScreen()
+        
 
         # menü elements  
         self.pages.addWidget(self.startup_Widget)
         self.pages.addWidget(self.graph_Widget)
+        self.pages.addWidget(self.debug_Widget)
 
         # Side Rotation
         self.pages.setCurrentWidget(self.startup_Widget)
@@ -1085,6 +1124,9 @@ class MainWindow(QMainWindow):
         
     def show_graph(self):
         self.pages.setCurrentWidget(self.graph_Widget)
+        
+    def show_debug(self):
+        self.pages.setCurrentWidget(self.debug_Widget)
 
 # return a list of n most recent data from specific sensor defined by keys
 # gets Called from pilgraph
@@ -1094,7 +1136,6 @@ def get_recent(tag, dsc, dev, time_ing, selection, limiter):
     slices = False
 
     table_string = '%s_%s_%s' % (tag,dsc,dev)
-    print(table_string)
     table_data = return_data_from_sql(table_string, time_ing, selection, limiter)
     slices = table_data
     if type(table_data) != bool:
@@ -1217,7 +1258,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     screen = app.primaryScreen()
     size = screen.size()   
-    
+        
     # Font Loading
     font_families = {}
 
