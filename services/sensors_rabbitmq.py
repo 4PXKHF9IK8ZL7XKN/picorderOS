@@ -5,13 +5,13 @@ import sys
 import time
 import math
 import numpy
-import threading
 import pika
 import signal
 import serial
 import smbus
 import datetime
 import numpy as np
+import socket
 
 from evdev import UInput, AbsInfo, ecodes as evdev_e
 
@@ -25,6 +25,9 @@ from adafruit_extended_bus import ExtendedI2C
 from multiprocessing import Process,Queue,Pipe
 # the following is a sensor module for use with the PicorderOS
 print("Loading Unified Sensor Module")
+
+
+        
 
 generators = True
 DEBUG = False
@@ -57,12 +60,12 @@ WAIT_TIME_SECONDS = 0.5
 # i2c = io.I2C(configure.PIN_SCL, configure.PIN_SDA, frequency=I2C_FRQ)
 i2c = io.I2C(configure.PIN_SCL, configure.PIN_SDA)
 i2c_16 = ExtendedI2C(16)
+i2c_13 = ExtendedI2C(13)
 
 CST816D_ADDRESS = 0x15
 
 CST816D_LCD_TOUCH_MAX_POINTS = 2
 
-rotation = 270
 
 TP_INT   = 4
 TP_RST   = 17
@@ -134,20 +137,6 @@ class cst816d():
             return point, self.coordinates
         else:
             return 0 , []
-            
-            
-def rotate_touch(x, y, width, height, rotation):
-    if rotation == 0:
-        return x, y
-    elif rotation == 90:      # im Uhrzeigersinn
-        return height - 1 - y, x
-    elif rotation == 180:
-        return width - 1 - x, height - 1 - y
-    elif rotation == 270:     # im Uhrzeigersinn
-        return y, width - 1 - x
-    else:
-        raise ValueError("rotation muss 0, 90, 180 oder 270 sein")  
-
 
 
 # needs configure flag
@@ -430,24 +419,6 @@ def reset():
 				null = mpr121A[i].value
 
 
-# This Class helps to start a thread that runs a timer non blocking to reset the IRQ signal on the mpr121
-class Job(threading.Thread):
-    def __init__(self, interval, execute, *args, **kwargs):
-        threading.Thread.__init__(self)
-        self.daemon = False
-        self.stopped = threading.Event()
-        self.interval = interval
-        self.execute = execute
-        self.args = args
-        self.kwargs = kwargs
-
-    def stop(self):
-                self.stopped.set()
-                self.join()
-    def run(self):
-            while not self.stopped.wait(self.interval.total_seconds()):
-                self.execute(*self.args, **self.kwargs)
-
 def decode(coord):
     #Converts DDDMM.MMMMM > DD deg MM.MMMMM min
     x = coord.split(".")
@@ -685,13 +656,14 @@ class sensor(object):
 
 		if configure.bme:
 			# Create library object using our Bus I2C port
-			self.bme680 = adafruit_bme680.Adafruit_BME680_I2C(i2c_16, address=0x77 ,debug=False)
+			#self.bme680 = adafruit_bme680.Adafruit_BME680_I2C(i2c_13, address=0x76 ,debug=False)
+			self.bme680 = adafruit_bme680.Adafruit_BME680_I2C(i2c_16, address=0x76 ,debug=False)
 			self.bme680.sea_level_pressure = 1013.25
 			
 		
 		if configure.bmp280:
 			# Create library object using our Bus I2C port
-			self.bmp280 = adafruit_bmp280.Adafruit_BMP280_I2C(i2c, address=0x77)
+			self.bmp280 = adafruit_bmp280.Adafruit_BMP280_I2C(i2c, address=0x76)
 			self.bmp280.sea_level_pressure = 1013.25
 			
 		if configure.bmp280 or configure.bme:
@@ -1228,20 +1200,34 @@ def soft_break():
 		time.sleep(0.5)
 		softbreak_flag  = False
 	return
+	
+	
+def write_to_uinput(pid_ , stream_data):
+    UID = os.getuid()
+    
+    SOCKET_PATH = f"/var/run/user/{UID}/{pid_}/touch_sock"
+
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.connect(SOCKET_PATH)
+        client.sendall(f"{stream_data}\n".encode("utf-8"))
+
+        reply = client.recv(1024)
+        #print("Antwort:", reply.decode("utf-8").strip())     
 
 
 
 if __name__ == "__main__":
+    global touch_event_process
+
     open_channel = declare_channel()
 
     sensors = sensor()
-    timed = timer()
-    wifitimer = timer()
-	
     touch = cst816d()
-    was_pressed = False
-    pressed = False
-	
+    
+    UID = os.getuid()
+    with open(f"/var/run/user/{UID}/touch_sock.pid", "r", encoding="utf-8") as sock_pid:
+        touch_event_process = sock_pid.readline()
+
     counter = 0
 		
 	# setup GPIO IRQ
@@ -1302,200 +1288,181 @@ if __name__ == "__main__":
         button_callbackA(open_channel)
         ###button_callbackB(open_channel)
         
-    with UInput(
-        events=caps,
-        name="CST816D Touchscreen",
-        input_props=[evdev_e.INPUT_PROP_DIRECT],
-        ) as ui:     
-        
-
-        while True:
-            try:
-
+    while True:
+        try:    
+            # Dieser part wird ins main wandern
+            #pull sensor data and push it over to subprocess     
+            #print(point, coordinates)
+            point = 0
+            coordinates = None
+            try:     
                 touch.read_touch_data()
                 point, coordinates = touch.get_touch_xy()
-                # x, y, pressed = read_touch()
-                if point != 0 and coordinates:
-                    pressed = True
-                    # Begrenze Werte auf den angegebenen Bereich.
-                    xi = max(0, min(MAX_X - 1, int(coordinates[0]['x'])))
-                    yi = max(0, min(MAX_Y - 1, int(coordinates[0]['y'])))
-                    
-                    x, y = rotate_touch(xi, yi, MAX_Y, MAX_X, rotation=270)
-
-                    ui.write(evdev_e.EV_KEY, evdev_e.BTN_TOUCH, 1)
-                    ui.write(evdev_e.EV_ABS, evdev_e.ABS_X, x)
-                    ui.write(evdev_e.EV_ABS, evdev_e.ABS_Y, y)
-                    ui.syn()
-                    #print(f"point 1 coordinates: x={coordinates[0]['x']}, y={coordinates[0]['y']}")
-                else:
-                    was_pressed = False
-                    ui.write(evdev_e.EV_KEY, evdev_e.BTN_TOUCH, 0)
-                    ui.syn()
-                was_pressed = pressed
-                    
-                #time.sleep(0.02)
-	        
-                signal.signal(signal.SIGTERM, signal_handler_function)
-		        
-                if configure.bme:
-                    bme680 = sensors.get_bme680()
-                    publish("bme680",bme680)
-		            
-                soft_break()
-		            
-                if configure.bmp280:
-                    bmp280 = sensors.get_bmp280()
-                    publish("bmp280",bmp280)
-		            
-                soft_break()
-		            
-                if configure.SHT30:
-                    sht30 = sensors.get_sht30()	
-                    publish("sht30",sht30)
-		            
-                soft_break()		
-		            
-                if configure.SCD4X:
-                    scd4x = sensors.get_scd4x()
-                    publish("scd4x",scd4x)
+                stream_data = f"{point}#{coordinates}"
+                write_to_uinput(touch_event_process , str(stream_data))
+            except Exception as touch_e:
+                print(touch_e)
+                pass
+          
+                
+      
+            if configure.bme:
+                bme680 = sensors.get_bme680()
+                publish("bme680",bme680)
 	            
-                soft_break()	
-		            
-                if configure.LSM6DS3TR:
-                    lsm6ds3 = sensors.get_lsm6ds3()
-                    publish("lsm6ds3",lsm6ds3)
+            soft_break()
 	            
-                soft_break()		
-		            
-                if configure.LIS3MDL:
-                    lis3mdl = sensors.get_lis3mdl()
-                    publish("lis3mdl",lis3mdl)
+            if configure.bmp280:
+                bmp280 = sensors.get_bmp280()
+                publish("bmp280",bmp280)
+	            
+            soft_break()
+	            
+            if configure.SHT30:
+                sht30 = sensors.get_sht30()	
+                publish("sht30",sht30)
+	            
+            soft_break()		
+	            
+            if configure.SCD4X:
+                scd4x = sensors.get_scd4x()
+                publish("scd4x",scd4x)
+            
+            soft_break()	
+	            
+            if configure.LSM6DS3TR:
+                lsm6ds3 = sensors.get_lsm6ds3()
+                publish("lsm6ds3",lsm6ds3)
+            
+            soft_break()		
+	            
+            if configure.LIS3MDL:
+                lis3mdl = sensors.get_lis3mdl()
+                publish("lis3mdl",lis3mdl)
+            
+            soft_break()		
                 
-                soft_break()		
-                    
-                if configure.APDS9960:
-                    apds9960 = sensors.get_apds9960()		
-                    publish("apds9960",apds9960)
-                    
-                soft_break()			
+            if configure.APDS9960:
+                apds9960 = sensors.get_apds9960()		
+                publish("apds9960",apds9960)
                 
-                if configure.amg8833:
-                    thermal_frame = sensors.get_thermal_frame()
-                    publish("thermal_frame",thermal_frame)
-                            
-                soft_break()
-                    
-                if configure.system_vitals:
-                    system_vitals = sensors.get_system_vitals()
-                    publish("system_vitals",system_vitals)							
-                
-                soft_break()
-                    
-                if configure.sensehat:
-                    sensehat_data = sensors.get_sensehat()	
-                    publish("sensehat",sensehat_data)
-                            
-                soft_break()
-                
-                if configure.envirophat:
-                    envirophat_data = sensors.get_envirophat()
-                    publish("envirophat",envirophat_data)	
-                    
-                soft_break()
-	                            
-                if configure.pocket_geiger:			
-                    pocket_geigert_data = sensors.get_pocket_geiger()			
-                    publish("pocket_geiger",pocket_geiger_data)	
-                    
-                soft_break()
-
-                if configure.ir_thermo:		
-                    ir_thermo_data = sensors.get_ir_thermo()	
-                    publish("ir_thermo",ir_thermo_data)
-                    
-                if configure.MLX90640:
-                    thermal_frame_MLX90640 = sensors.get_thermal_frame_MLX90640()	
-                    publish("thermal_frame_MLX90640",thermal_frame_MLX90640)
-                    
-                soft_break()	
-                    
-                if configure.AS7331:
-                    AS7331_data = sensors.get_AS7331()	
-                    publish("AS7331",AS7331_data)
-                    
-                soft_break()	
-                    
-                if configure.AS7341:
-                    AS7341_data = sensors.get_AS7341()	
-                    publish("AS7341",AS7341_data)
-                    
-                soft_break()
-                
-                reset()
-                
-                soft_break()
-                    
-                if counter == 0:
-                    if configure.gps:
-                        gps_parsed = sensors.get_gps()
-                        if gps_parsed[0] is not None and gps_parsed[1] is not None:
-	                        soft_break()
-	                        publish("GPS_DATA",gps_parsed)
-                            
-                soft_break()
-                
-                stateA = GPIO.input(BUTTON_GPIOA)
-                if stateA:
-                    #print('stateA on')
-                    button_callbackA(open_channel)
-                else:
-                    pass
-                    
-                stateB = GPIO.input(BUTTON_GPIOB)
-                if stateB:
-                    #print('stateB on')
-                    button_callbackB(open_channel)
-                else:
-                    pass
-                    
-                    
-                state_reetA = GPIO.input(BUTTON_GPIO_ReedA)
-                if state_reetA == True:
-                    print('Door Transit')
-                    # dont get confused , pin is active low , what means door is "entirley open" says low and open high (in Transit maybe)
-                    reet_callback(channel,"A", True)
-                else:
-                    reet_callback(channel,"A", False)
-                    
-                state_reetB = GPIO.input(BUTTON_GPIO_ReedB)
-                if state_reetB == True:
-                    print('Door Open')
-                    # dont get confused , pin is active low , what means "door" closed say low and "open high"
-                    reet_callback(channel,"B", True)
-                    #pwm12.start(pwm_duty_cycle)
-                    # NEED ANOTHER DOSPLAY CONTROLL
-                else:
-                    print('Door Closed')
-                    reet_callback(channel,"B", False)
-                    #pwm12.stop()
-                                    # NEED ANOTHER DOSPLAY CONTROLL
-
-                counter = counter + 1 
-                if counter == 180:
-                    counter = 0
-                else:
-                    time.sleep(0.02)
+            soft_break()			
+            
+            if configure.amg8833:
+                thermal_frame = sensors.get_thermal_frame()
+                publish("thermal_frame",thermal_frame)
                         
+            soft_break()
+                
+            if configure.system_vitals:
+                system_vitals = sensors.get_system_vitals()
+                publish("system_vitals",system_vitals)							
+            
+            soft_break()
+                
+            if configure.sensehat:
+                sensehat_data = sensors.get_sensehat()	
+                publish("sensehat",sensehat_data)
                         
-            except KeyboardInterrupt or Exception or OSError as e:
-                print("Termination", e)
-                break
-                #job.join()
-                disconnect()
-                GPIO.cleanup()  
-                sys.exit(1)
+            soft_break()
+            
+            if configure.envirophat:
+                envirophat_data = sensors.get_envirophat()
+                publish("envirophat",envirophat_data)	
+                
+            soft_break()
+                            
+            if configure.pocket_geiger:			
+                pocket_geigert_data = sensors.get_pocket_geiger()			
+                publish("pocket_geiger",pocket_geiger_data)	
+                
+            soft_break()
 
+            if configure.ir_thermo:		
+                ir_thermo_data = sensors.get_ir_thermo()	
+                publish("ir_thermo",ir_thermo_data)
+                
+            if configure.MLX90640:
+                thermal_frame_MLX90640 = sensors.get_thermal_frame_MLX90640()	
+                publish("thermal_frame_MLX90640",thermal_frame_MLX90640)
+                
+            soft_break()	
+                
+            if configure.AS7331:
+                AS7331_data = sensors.get_AS7331()	
+                publish("AS7331",AS7331_data)
+                
+            soft_break()	
+                
+            if configure.AS7341:
+                AS7341_data = sensors.get_AS7341()	
+                publish("AS7341",AS7341_data)
+                
+            soft_break()
+            
+            reset()
+            
+            soft_break()
+                
+            if counter == 0:
+                if configure.gps:
+                    gps_parsed = sensors.get_gps()
+                    if gps_parsed[0] is not None and gps_parsed[1] is not None:
+                        soft_break()
+                        publish("GPS_DATA",gps_parsed)
+                        
+            soft_break()
+            
+            stateA = GPIO.input(BUTTON_GPIOA)
+            if stateA:
+                #print('stateA on')
+                button_callbackA(open_channel)
+            else:
+                pass
+                
+            stateB = GPIO.input(BUTTON_GPIOB)
+            if stateB:
+                #print('stateB on')
+                button_callbackB(open_channel)
+            else:
+                pass
+                
+                
+            state_reetA = GPIO.input(BUTTON_GPIO_ReedA)
+            if state_reetA == True:
+                #print('Door Transit')
+                # dont get confused , pin is active low , what means door is "entirley open" says low and open high (in Transit maybe)
+                reet_callback(channel,"A", True)
+            else:
+                reet_callback(channel,"A", False)
+                
+            state_reetB = GPIO.input(BUTTON_GPIO_ReedB)
+            if state_reetB == True:
+                #print('Door Open')
+                # dont get confused , pin is active low , what means "door" closed say low and "open high"
+                reet_callback(channel,"B", True)
+                #pwm12.start(pwm_duty_cycle)
+                # NEED ANOTHER DOSPLAY CONTROLL
+            else:
+                #print('Door Closed')
+                reet_callback(channel,"B", False)
+                #pwm12.stop()
+                                # NEED ANOTHER DOSPLAY CONTROLL
+
+            counter = counter + 1 
+            if counter == 180:
+                counter = 0
+            else:
+                time.sleep(0.02)
+                    
+                    
+        except KeyboardInterrupt or Exception or OSError as e:
+            print("Termination", e)
+            break
+            disconnect()
+            GPIO.cleanup()  
+            sys.exit(1)
+        
 		
 # input's from input.py
 # configure.input_pcf8575
