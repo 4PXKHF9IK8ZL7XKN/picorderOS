@@ -8,16 +8,27 @@ import threading
 from datetime import timedelta
 import ast
 import math
-import adafruit_pixelbuf
-from adafruit_raspberry_pi5_neopixel_write import neopixel_write
 
-class Pi5Pixelbuf(adafruit_pixelbuf.PixelBuf):
-    def __init__(self, pin, size, **kwargs):
-        self._pin = pin
-        super().__init__(size=size, **kwargs)
+from pathlib import Path
 
-    def _transmit(self, buf):
-        neopixel_write(self._pin, buf)
+compatible = Path("/proc/device-tree/compatible").read_bytes()
+is_pi5 = b"bcm2712" in compatible
+
+if is_pi5:
+    print("Welcome pi 5 User")
+    import adafruit_pixelbuf
+    from adafruit_raspberry_pi5_neopixel_write import neopixel_write
+
+    class Pi5Pixelbuf(adafruit_pixelbuf.PixelBuf):
+        def __init__(self, pin, size, **kwargs):
+            self._pin = pin
+            super().__init__(size=size, **kwargs)
+
+        def _transmit(self, buf):
+            neopixel_write(self._pin, buf)
+else:
+    import neopixel
+            
 
 background = (0,0,0)
 sensor_animation = 0
@@ -45,8 +56,11 @@ SENSOR_MODE_mem = 0
 
 ORDER = "GRB"
 
-pixels = Pi5Pixelbuf(board.D12, 39, auto_write=True, byteorder=ORDER)
-#pixels = neopixel.NeoPixel(board.D12, 39, pixel_order=ORDER)
+if is_pi5:
+    pixels = Pi5Pixelbuf(board.D12, 39, auto_write=True, byteorder=ORDER)
+else:
+    pixels = neopixel.NeoPixel(board.D12, 39, pixel_order=ORDER)
+    
 n_dot = 39
 
 # Init rabbitmq connection
