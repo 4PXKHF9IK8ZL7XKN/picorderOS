@@ -10,3 +10,4 @@ data/
 *database_gisdata.ini
 cache/*
 .cache
+*.Trash-*
