@@ -159,8 +159,6 @@ password=[USETHESAVELONGPASSWORD]
 sudo apt-get install rabbitmq-server
 ```
 
-
-
 # Installing Rabbitmq Backend
 
 ```
@@ -232,6 +230,14 @@ cd ~/.config/systemd/user/
 ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_rabbitmq.service picorder_rabbitmq.service
 ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_lcars.service picorder_lcars.service
 ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_psql_data_importer.service
+ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_display_touch_event.service
+ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_dotstar.service picorder_dotstar.service
+```
+
+
+# Symlink Projekt-Services for Root
+```
+sudo ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_neopixel.service picorder_neopixel.service
 ```
 
 # Reload Services
@@ -239,14 +245,21 @@ ln -s /home/[username]/projekt/picorderOS/systemd_units/picorder_psql_data_impor
 systemctl --user daemon-reload
 ```
 
+```
+sudo systemctl daemon-reload
+```
+
 # Enable run on system start
 ```
 systemctl --user enable --now picorder_psql_data_importer
 systemctl --user enable --now picorder_rabbitmq
 systemctl --user enable --now picorder_lcars
+systemctl --user enable --now picorder_display_touch_event
+systemctl --user enable --now picorder_dotstar
+systemctl --user enable --now picorder_neopixel
 ```
 
-# Enable run on system start
+# Packages for Multiplexer
 
 sudo apt install -y i2c-tools python3-pip
 pip3 install adafruit-circuitpython-tca9548a --break-system-packages
