@@ -25,10 +25,10 @@ import ast
 import simpleaudio as sa
 from objects import *
 
-scansound = sa.WaveObject.from_wave_file("assets/scanning.wav")
-clicksound = sa.WaveObject.from_wave_file("assets/clicking.wav")
-beepsound = sa.WaveObject.from_wave_file("assets/beep.wav")
-alarmsound = sa.WaveObject.from_wave_file("assets/alarm.wav")
+scansound = sa.WaveObject.from_wave_file("../assets/scanning.wav")
+clicksound = sa.WaveObject.from_wave_file("../assets/clicking.wav")
+beepsound = sa.WaveObject.from_wave_file("../assets/beep.wav")
+alarmsound = sa.WaveObject.from_wave_file("../assets/alarm.wav")
 
 
 
