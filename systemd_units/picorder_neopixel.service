@@ -3,7 +3,7 @@ Description=Picorder Pannel LED Programm
 
 [Service]
 WorkingDirectory=%h/projekt/picorderOS/services
-ExecStart=sudo /usr/bin/python3 %h/projekt/picorderOS/services/leds_neopixel.py
+ExecStart=sudo /usr/bin/python3 %h/projekt/picorderOS/services/leds_neopixel.py &
 Restart=on-failure
 RestartSec=5s
 

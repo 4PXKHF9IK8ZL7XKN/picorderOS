@@ -38,18 +38,20 @@ WAIT_TIME_SECONDS = 0.1
 
 Pattern = 0
 
-bio = (0,16,0)
-met = (0,16,0)
-geo = (0,16,0)
+bio = (255,255,0)
+met = (255,255,0)
+geo = (255,255,0)
 pwr = (16,0,0)
 BTL = (0,16,0)
 DDOT = (16,0,0)
 BLTR = (0,16,0)
 ABGD = (0,16,0)
-BRB1 = (16,0,0)
-BRB2 = (16,16,0)
-BRB3 = (0,16,0)
+BRB1 = (255,0,0)
+BRB2 = (255,255,0)
+BRB3 = (255,0,0)
 black =(0,0,0)
+ID = (0,0,255)
+EMER = (255,0,0)
 
 ALERT_STATE_mem = 0
 SENSOR_MODE_mem = 0
@@ -57,11 +59,11 @@ SENSOR_MODE_mem = 0
 ORDER = "GRB"
 
 if is_pi5:
-    pixels = Pi5Pixelbuf(board.D12, 39, auto_write=True, byteorder=ORDER)
+    pixels = Pi5Pixelbuf(board.D12, 29, auto_write=True, byteorder=ORDER)
 else:
-    pixels = neopixel.NeoPixel(board.D12, 39, pixel_order=ORDER)
+    pixels = neopixel.NeoPixel(board.D12, 29, pixel_order=ORDER)
     
-n_dot = 39
+n_dot = 29
 
 # Init rabbitmq connection
 connection = pika.BlockingConnection(
@@ -139,6 +141,9 @@ def fn_dots_static():
   global geo
   global pwr
   global BTL
+  global ID
+  global EMER
+
 
   #print("static")
   pixels[8] = (bio)
@@ -153,6 +158,9 @@ def fn_dots_static():
   pixels[20] = (DDOT)
   pixels[21] = (DDOT)
   pixels[22] = (DDOT)
+  pixels[27] = (EMER)
+  pixels[28] = (ID)
+
 
 # Startup: Initial LED settings
 fn_dots_reset()
